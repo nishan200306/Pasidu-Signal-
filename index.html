@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neon Odd UI</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg-deep: #020812;
+      --neon-cyan: #00E5FF;
+      --neon-pink: #FF4DFF;
+      --neon-red:  #FF5252;
+      --text: #DFF7FF;
+      --card-border: #26F0FF55;
+      --btn-bg: #041E2F;
+      /* Brand colors */
+      --fb: #1877F2;
+      --yt: #FF0000;
+      --wa: #25D366;
+      --tg: #229ED9;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 50% -10%, #051121, var(--bg-deep) 70%);
+      overflow: hidden;
+    }
+
+    /* Starfield */
+    #starfield { position: fixed; inset: 0; z-index: 0; }
+    .overlay { position: fixed; inset: 0; background: radial-gradient(80% 60% at 50% 10%, rgba(0,229,255,0.08), rgba(0,0,0,0)); pointer-events: none; z-index: 1; }
+
+    .app { position: relative; z-index: 2; height: 100%; display: grid; place-items: center; padding: 20px; }
+    .container {
+      width: min(520px, 92vw);
+      display: flex; flex-direction: column; gap: 18px; align-items: center;
+      background: linear-gradient(180deg, rgba(4,16,32,0.55), rgba(4,16,32,0.25));
+      border: 2px solid var(--card-border); border-radius: 16px;
+      padding: 22px 18px 24px;
+      box-shadow: 0 0 24px 2px rgba(0,229,255,0.25), 0 0 60px 8px rgba(0,229,255,0.15);
+      backdrop-filter: blur(4px);
+    }
+    .title {
+      font-weight: 700; font-size: clamp(22px, 4vw, 30px); color: var(--neon-pink);
+      text-shadow: 0 0 16px rgba(255,77,255,0.5), 0 0 32px rgba(255,77,255,0.35);
+      margin-top: 4px;
+    }
+
+    .display {
+      width: 100%; padding: 24px 18px; border-radius: 16px;
+      background: rgba(0,229,255,0.05); border: 2px solid var(--card-border);
+      box-shadow: 0 0 24px rgba(0,229,255,0.25), inset 0 0 24px rgba(0,229,255,0.08);
+      text-align: center; user-select: none;
+    }
+    .odd {
+      font-family: 'Orbitron', monospace; font-weight: 800;
+      font-size: clamp(42px, 10vw, 64px); color: var(--neon-red); letter-spacing: 1.5px;
+      text-shadow: 0 0 22px rgba(255,82,82,0.6), 0 0 48px rgba(255,82,82,0.4);
+      transition: transform .18s ease;
+    }
+    .odd.pop { transform: scale(1.06); }
+
+    .btn {
+      width: 100%; padding: 16px 18px; border-radius: 14px; border: none;
+      color: white; background: var(--btn-bg);
+      font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: clamp(18px, 3.8vw, 24px);
+      letter-spacing: 1.2px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,229,255,0.35), 0 0 24px rgba(0,229,255,0.25);
+      transition: transform .06s ease, filter .2s ease;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { transform: translateY(1px) scale(0.995); }
+
+    .signout {
+      margin-top: 4px; background: transparent; color: var(--neon-cyan);
+      border: 1.5px solid #26F0FF55; padding: 10px 14px; border-radius: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Social icons */
+    .socials { display: flex; gap: 14px; margin-top: 8px; }
+    .socials a {
+      width: 46px; height: 46px; display: grid; place-items: center;
+      border-radius: 50%; color: #FFFFFF; text-decoration: none;
+      box-shadow: 0 0 14px rgba(0,229,255,0.15), 0 4px 12px rgba(0,0,0,0.35);
+      transition: transform .12s ease, filter .2s ease;
+      overflow: hidden;
+    }
+    .socials a:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .socials a[data-brand="facebook"] { background: var(--fb); }
+    .socials a[data-brand="youtube"]  { background: var(--yt); }
+    .socials a[data-brand="whatsapp"] { background: var(--wa); }
+    .socials a[data-brand="telegram"] { background: var(--tg); }
+    .socials img { width: 22px; height: 22px; display: block; filter: brightness(0) invert(1); }
+
+    .history { width: 100%; margin-top: 6px; display: grid; gap: 8px; }
+    .history-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Orbitron', monospace; font-size: 14px; opacity: 0.9;
+    }
+    .history-row .tag { padding: 4px 8px; background: rgba(0,229,255,0.08); border: 1px solid #26F0FF33; border-radius: 8px; }
+    .tools { width: 100%; display: flex; gap: 10px; margin-top: 4px; }
+    .small-btn {
+      flex: 1; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #26F0FF33; background: rgba(0,229,255,0.06);
+      color: #CFEFFF; font-size: 13px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="overlay" aria-hidden="true"></div>
+
+  <main class="app" role="main">
+    <section class="container" aria-label="Demo Odds Generator">
+      <div class="title">Pasindu Service</div>
+
+      <div class="display" aria-live="polite">
+        <!-- Initial odd shown as x0.00 -->
+        <div id="odd" class="odd">x0.00</div>
+      </div>
+
+      <button id="generate" class="btn">GENERATE</button>
+
+      <div class="tools">
+        <button id="copyBtn" class="small-btn">Copy</button>
+        <button id="clearBtn" class="small-btn">Clear History</button>
+      </div>
+
+      <button id="signout" class="signout">
+        <span style="margin-right:6px">⎋</span> Sign Out
+      </button>
+
+      <!-- Official SVG brand icons (white over brand background) -->
+      <div class="socials" aria-label="Social links">
+        <a data-brand="facebook" href="https://facebook.com/" target="_blank" rel="noreferrer noopener" aria-label="Facebook" title="Facebook">
+          <img alt="Facebook" src="https://cdn.simpleicons.org/facebook/FFFFFF" />
+        </a>
+        <a data-brand="whatsapp" href="https://wa.me/" target="_blank" rel="noreferrer noopener" aria-label="WhatsApp" title="WhatsApp">
+          <img alt="WhatsApp" src="https://cdn.simpleicons.org/whatsapp/FFFFFF" />
+        </a>
+        <a data-brand="youtube" href="https://youtube.com/" target="_blank" rel="noreferrer noopener" aria-label="YouTube" title="YouTube">
+          <img alt="YouTube" src="https://cdn.simpleicons.org/youtube/FFFFFF" />
+        </a>
+        <a data-brand="telegram" href="https://t.me/" target="_blank" rel="noreferrer noopener" aria-label="Telegram" title="Telegram">
+          <img alt="Telegram" src="https://cdn.simpleicons.org/telegram/FFFFFF" />
+        </a>
+      </div>
+
+      <div id="history" class="history" aria-label="Recent values"></div>
+    </section>
+  </main>
+
+  <script>
+    // Random mock generator (for clicks after the scripted 3)
+    function generateMockOdd() {
+      const r = Math.random();
+      let v;
+      if (r < 0.70) v = 1.00 + Math.random() * 1.00;      // 1.00 - 2.00
+      else if (r < 0.90) v = 2.00 + Math.random() * 3.00;  // 2.00 - 5.00
+      else v = 5.00 + Math.random() * 20.00;               // 5.00 - 25.00
+      return Math.round(v * 100) / 100;
+    }
+    const fmt = (n) => 'x' + n.toFixed(2);
+
+    // First 3 fixed results, then random
+    const scripted = [1.23, 4.59, 1.25];
+    let scriptIndex = 0;
+
+    // UI bindings
+    const oddEl = document.getElementById('odd');
+    const genBtn = document.getElementById('generate');
+    const signoutBtn = document.getElementById('signout');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const historyEl = document.getElementById('history');
+
+    const history = []; // keep last 3 only
+    function pushHistory(val){
+      history.unshift({ val, at: new Date() });
+      if (history.length > 3) history.pop();
+      renderHistory();
+    }
+    function renderHistory(){
+      historyEl.innerHTML = history.map(h => {
+        const t = h.at.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+        return `<div class="history-row">
+                  <span>${t}</span>
+                  <span class="tag">${fmt(h.val)}</span>
+                </div>`;
+      }).join('');
+    }
+
+    function popAnimation(el){
+      el.classList.add('pop');
+      setTimeout(() => el.classList.remove('pop'), 160);
+    }
+
+    genBtn.addEventListener('click', () => {
+      const v = (scriptIndex < scripted.length) ? scripted[scriptIndex++] : generateMockOdd();
+      oddEl.textContent = fmt(v);
+      popAnimation(oddEl);
+      pushHistory(v);
+    });
+
+    signoutBtn.addEventListener('click', () => {
+      alert('Demo: sign-out action not implemented.');
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(oddEl.textContent);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy', 900);
+      } catch (e) {
+        alert('Copy failed');
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      history.length = 0;
+      renderHistory();
+    });
+
+    // Animated starfield (moving + twinkling white dots)
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d', { alpha: true });
+
+    let stars = [];
+    let width = 0, height = 0, dpr = 1;
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = innerWidth; height = innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initStars();
+    }
+    window.addEventListener('resize', resize);
+
+    function makeStar() {
+      const r = 0.4 + Math.random() * 1.6;
+      const speed = 10 + r * 35; // px/sec
+      const angle = (-90 + (Math.random() * 20 - 10)) * Math.PI / 180; // mostly upward
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        twPhase: Math.random() * Math.PI * 2,
+        twSpeed: 0.6 + Math.random() * 1.4,
+      };
+    }
+    function initStars(){
+      const count = Math.min(220, Math.floor((width * height) / 9000));
+      stars = [];
+      for (let i=0; i<count; i++) stars.push(makeStar());
+    }
+
+    let lastT = performance.now();
+    function animate(now){
+      const dt = Math.min((now - lastT) / 1000, 0.05);
+      lastT = now;
+
+      ctx.clearRect(0,0,width,height);
+
+      for (const s of stars){
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+
+        // wrap-around
+        if (s.x < -8) s.x = width + 8;
+        if (s.x > width + 8) s.x = -8;
+        if (s.y < -8) s.y = height + 8;
+        if (s.y > height + 8) s.y = -8;
+
+        const tw = (Math.sin(now/1000 * (1.2*s.twSpeed) + s.twPhase) + 1) / 2;
+        const alpha = 0.25 + tw * 0.65;
+        const rad = s.r * (0.9 + tw * 0.35);
+
+        ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, rad, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    resize();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
